@@ -12,6 +12,9 @@ All notable changes to Reprieve. Versions follow SemVer.
   and workspace keys such as a layout toggle acted on the workspace behind
   it. With several windows parked and none of them focused, the park
   workspace is hidden again and the windows stay parked.
+- The same holds when the activation is refused, as when a link clicked in
+  a mail client is meant for a parked browser: Hyprland then marks the
+  window urgent without focusing it or showing the park workspace.
 
 ## [1.5.5] — 2026-10-25
 

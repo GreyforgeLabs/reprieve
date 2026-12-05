@@ -62,7 +62,8 @@ Item {
   // The monitor showing the park workspace, "" while it is hidden
   // (activespecialv2 events).
   property string parkShownOn: ""
-  // A landed parked window that took focus, waiting for parkWake.
+  // A landed parked window that took focus or asked for it (urgent),
+  // waiting for parkWake.
   property string parkFocused: ""
   property var undoStack: []
   property var redoStack: []
@@ -1395,6 +1396,10 @@ Item {
       root.handleSpecial(data)
     } else if (name === "activewindowv2") {
       root.handleActivated(data)
+    } else if (name === "urgent") {
+      // Activation refused by the park workspace's no_focus rule: Hyprland
+      // reports only urgent, with neither a focus nor a shown workspace.
+      root.handleActivated(data.split(",")[0])
     }
   }
 

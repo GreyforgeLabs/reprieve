@@ -487,4 +487,31 @@ test("focus elsewhere, or the park workspace hidden again, changes nothing", () 
   assert.equal(s.dispatches.length, before)
   assert.equal(Model.findParked(s.root.model, "0xabc"), 0)
 })
+test("a parked window denied focus asks with urgent and comes home", () => {
+  const s = parked()
+  // special:reprieve's no_focus rule refused the activation: Hyprland
+  // reports only urgent, with no focus or shown workspace.
+  s.root.handleRawEvent("urgent", "abc")
+  settle(s)
+  assert.equal(s.handle.workspace.name, "2")
+  assert.equal(Model.findParked(s.root.model, "0xabc"), -1)
+  assert.equal(hides(s), 0, "the park workspace was not on screen")
+})
+test("urgent arriving with the shown park workspace restores and hides once", () => {
+  const s = parked()
+  s.root.handleRawEvent("urgent", "abc")
+  s.root.handleRawEvent("activespecialv2", "-98,special:reprieve,DP-2")
+  settle(s)
+  assert.equal(s.handle.workspace.name, "2")
+  assert.equal(hides(s), 1)
+  assert.equal(s.dispatches.filter(d => d.includes("window.move") && d.includes('workspace = "2"')).length, 1)
+})
+test("urgent from a window that is not parked changes nothing", () => {
+  const s = parked()
+  const before = s.dispatches.length
+  s.root.handleRawEvent("urgent", "def")
+  s.root.wakeParked()
+  assert.equal(s.dispatches.length, before)
+  assert.equal(Model.findParked(s.root.model, "0xabc"), 0)
+})
 if (failures) process.exit(1)
